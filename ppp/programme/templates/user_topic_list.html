@@ -1,0 +1,59 @@
+<!-- La page pour répondre des questions -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/login.css"/>
+    <link rel="stylesheet" type="text/css" href="/static/css/font-awesome.css"/>
+    <link rel="stylesheet" type="text/css" href="/static/css/font-awesome.min.css"/>
+    <style>
+
+    </style>
+</head>
+<body>
+<ul style="text-align: right" class="layui-nav layui-bg-green" lay-filter="">
+    <li class="layui-nav-item" >
+        <a href="javascript:void(0);">{{ session.user_name }}</a>
+        <dl class="layui-nav-child">
+            <dd><a href="/logout">quitter</a></dd>
+        </dl>
+    </li>
+</ul>
+
+<div class="layui-card">
+    <div class="layui-card-header" style="text-align: center"><h1>Système de questions-réponses</h1></div>
+    <div class="layui-card-body">
+        <div class="layui-row layui-col-space10">
+            <div class="layui-col-md8" style="float: none;margin: auto">
+                {% for topic in topic_list %}
+                <div class="topic" id="topic{{ loop.index }}">
+                    <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
+                      <legend>{{ loop.index  }}.{{ topic.topic_desc }}</legend>
+                    </fieldset>
+                    <div class="layui-form-item">
+                        <div class="layui-input-block" style="margin-left: 0">
+                          <input style="margin: 0; padding: 0;height: 20px;width: 20px;border-radius: 0;vertical-align: middle;margin-right: 5px" type="radio" onclick="select_answer({{ loop.index }} ,'{{ topic.is_right }}', 'True')" name="sex" value="男" title="男">正确
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                          <input style="margin: 0; padding: 0;height: 20px;width: 20px;border-radius: 0;vertical-align: middle;margin-right: 5px" type="radio" onclick="select_answer({{ loop.index }} ,'{{ topic.is_right }}', 'False')" name="sex" value="女" title="女">错误
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+    <script src="/static/js/jquery.js" type="text/javascript"></script>
+    <link rel="stylesheet" href="/static/layui/css/layui.css" type="text/css">
+    <script src="/static/layui/layui.js" type="text/javascript"></script>
+
+        <script type="text/javascript">
+            layui.use(['table', 'form', 'layer', 'element'], function () {
+                var laypage = layui.laypage;
+                var layer = layui.layer;
+            });
+
+        </script>
+</body>
+</html>

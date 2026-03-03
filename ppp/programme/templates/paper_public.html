@@ -1,0 +1,130 @@
+<!-- Ajouter des questions -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/login.css"/>
+    <link rel="stylesheet" type="text/css" href="/static/css/font-awesome.css"/>
+    <link rel="stylesheet" type="text/css" href="/static/css/font-awesome.min.css"/>
+    <style>
+        .layui-form input {
+            display: block !important;
+            width: 15px !important;
+        }
+    </style>
+</head>
+<body>
+
+
+<div class="layui-card">
+    <div class="layui-card-header">Publier des réponses</div>
+    <div class="layui-card-body">
+        <div class="layui-form">
+            <table class="layui-table">
+                <tr>
+                    <th width="10%">Numéro</th>
+                    <th width="20%">Sujet</th>
+                    <th width="10%">Choix A</th>
+                    <th width="10%">Choix B</th>
+                    <th width="10%">Choix C</th>
+                    <th width="10%">Choix D</th>
+                    <th width="10%">Réponse</th>
+                    <th width="10%">Etat</th>
+                    <th><button id="next-question-button">Next</button>
+                </tr>
+                {% for topic in topic_list %}
+                <tr class="question-row" {% if loop.index != 1 %}style="display:none;"{% endif %}>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ topic.title }}</td>
+                        <td>{{ topic.A }}</td>
+                        <td>{{ topic.B }}</td>
+                        <td>{{ topic.C }}</td>
+                        <td>{{ topic.D }}</td>
+                        <td>{{ topic.result }}</td>
+                        <td>
+                            {% if open_flag[loop.index0] == '1' %}
+                                <button class="layui-btn layui-bg-blue layui-btn-xs">Déjà publié</button>
+                            {% else %}
+                                <button class="layui-btn layui-btn-danger layui-btn-xs">Non publié</button>
+                            {% endif %}
+                        </td>
+                </tr>
+                {% endfor %}
+                <script>
+                        let currentQuestionIndex = 0;
+                        let questionRows = document.querySelectorAll('.question-row');
+                        let nextQuestionButton = document.getElementById('next-question-button');
+                        showCurrentQuestion();              
+                        function hideCurrentQuestion() {
+                            questionRows[currentQuestionIndex].style.display = 'none';
+                        }
+                        
+                        function showCurrentQuestion() {
+                        if (questionRows[currentQuestionIndex]) {
+                         questionRows[currentQuestionIndex].style.display = '';
+                         let question = questionRows[currentQuestionIndex].querySelector('td:first-child').textContent;
+                        }}
+        
+                        nextQuestionButton.addEventListener('click', function() {
+                            hideCurrentQuestion();
+                            currentQuestionIndex++;
+                            if (currentQuestionIndex >= questionRows.length) {
+                                currentQuestionIndex = 0;
+                            }
+                            showCurrentQuestion();
+                   })
+                   </script>
+                  
+                
+            </table>
+            <div class="layui-row" style="text-align: right">
+                <button class="layui-btn layui-btn-danger" id="no_issue">Annuler</button>
+                <button class="layui-btn" id="issue">Publier</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<link rel="stylesheet" href="/static/layui/css/layui.css" type="text/css">
+<script src="/static/js/jquery.js" type="text/javascript"></script>
+<script src="/static/layui/layui.js" type="text/javascript"></script>
+<script>
+    let id = '{{ id | safe }}';
+    let open_flag = {{ open_flag | safe }};
+    let topic_ids = {{ topic_ids | safe }};
+    function update_open(flag, index) {
+    // Placez les ID de toutes les questions dans public_topic_ids tableau
+    let public_topic_ids = topic_ids.slice();
+
+    // Définir tous les éléments du tableau open_flag sur indicateur
+    if (index === undefined) {
+        open_flag = open_flag.fill(flag);
+    } else {
+        open_flag[index] = flag;
+    }
+
+    // Construire une URL et y accéder
+    open_flag = open_flag.join(',');
+    location.href = `/paper/open?id=${id}&open_flag=${open_flag}`
+}
+
+
+$('#issue').click(() => {
+    update_open(1, currentQuestionIndex);
+    // Mettre à jour l’état du bouton de la question correspondante
+});
+
+// Le bouton Annuler l’annonce clique sur Gestion des événements
+$('#no_issue').click(() => {
+    update_open(0, currentQuestionIndex);
+    // Mettre à jour l’état du bouton de la question correspondante
+ 
+});
+
+
+
+</script>
+</body>
+</html>

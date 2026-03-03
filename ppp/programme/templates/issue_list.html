@@ -1,0 +1,156 @@
+<!-- L’enseignant peut vérifie les questions -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/login.css"/>
+    <link rel="stylesheet" type="text/css" href="/static/css/font-awesome.css"/>
+    <link rel="stylesheet" type="text/css" href="/static/css/font-awesome.min.css"/>
+    <style>
+        .layui-form input {
+            display: block !important;
+            width: 15px !important;
+        }
+    </style>
+</head>
+<div>
+
+
+    <div class="layui-card">
+        <div class="layui-card-header">Publier des questions</div>
+        <div class="layui-card-body">
+            <div class="layui-form">
+                <table class="layui-table">
+                    <tr>
+                        <th width="5%">Choix</th>
+                        <th width="10%">Numéro</th>
+                        <th width="20%">Sujet</th>
+                        <th width="10%">Choix A</th>
+                        <th width="10%">Choix B</th>
+                        <th width="10%">Choix C</th>
+                        <th width="10%">Choix D</th>
+                        <th width="10%">Réponse</th>
+                        <th width="10%">étiquettes</th>
+                    </tr>
+                    {% for topic in topic_list %}
+                        {% if topic.result is not none %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="checkbox" name="topic{{ topic.id }}" value="{{ topic.id }}">
+                                </td>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ topic.title }}</td>
+                                <td>{{ topic.A }}</td>
+                                <td>{{ topic.B }}</td>
+                                <td>{{ topic.C }}</td>
+                                <td>{{ topic.D }}</td>
+                                <td>{{ topic.result }}</td>
+                                <td> {% for tag in topic.tags %}
+                                    {{ Tag.query.get(tag.id).name }}
+                                {% endfor %}                  
+                                </td>     
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                </table>
+                <div class="layui-row" style="text-align: right">
+                    <button class="layui-btn" id="issue">Publier</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+<div>
+    <div class="layui-card">
+        <div class="layui-card-header">Publier des questions</div>
+        <div class="layui-card-body">
+            <div class="layui-form">
+                <table class="layui-table">
+                    <tr>
+                        <th width="5%">Choix</th>
+                        <th width="10%">Numéro</th>
+                        <th width="20%">Sujet</th>
+                    </tr>
+                    {% for topic in topic_list %}
+                        {% if topic.result is none %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="checkbox" name="topic{{ topic.id }}" value="{{ topic.id }}">
+                                </td>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ topic.title }}</td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                </table>
+                <div class="layui-row" style="text-align: right">
+                    <button class="layui-btn" id="ouvert">Publier</button>
+                </div>
+            </div>
+    
+        </div>
+    </div>
+</div>
+<div style="color:black">Publier par etiquette:</div>
+</div>
+<select multiple id="tag_ids" style="color: grey;">
+    {% for tag in Tag.query.all() %}
+        <option value="{{ tag.id }}">{{ tag.name }}</option>
+    {% endfor %}
+</select>
+<div class="layui-row" style="text-align: right">
+    <button class="layui-btn" id="tags">Publier</button>
+</div>
+</div>
+<link rel="stylesheet" href="/static/layui/css/layui.css" type="text/css">
+<script src="/static/js/jquery.js" type="text/javascript"></script>
+<script src="/static/layui/layui.js" type="text/javascript"></script>
+<script>
+    $('#issue').click(() => {
+        let chks = $("input:checked");
+        let topic_ids = []
+        let open_flag = []
+        chks.each(function () {
+            let id = this.value
+            topic_ids.push(id)
+            open_flag.push(0)
+        })
+        topic_ids = topic_ids.join(',')
+        open_flag = open_flag.join(',')
+        location.href = `/paper/add?topic_ids=${topic_ids}&open_flag=${open_flag}`
+    })
+    $('#ouvert').click(() => {
+        let chks = $("input:checked");
+        let topic_ids = []
+        let open_flag = []
+        chks.each(function () {
+            let id = this.value
+            topic_ids.push(id)
+            open_flag.push(0)
+        })
+        topic_ids = topic_ids.join(',')
+        open_flag = open_flag.join(',')
+        location.href = `/paper/add?topic_ids=${topic_ids}&open_flag=${open_flag}`
+    })
+    $('#tags').click(() => {
+    let tag_ids = $('#tag_ids').val();
+    $.ajax({
+    url: '/get_questions_by_tags',
+    method: 'POST',
+    data: JSON.stringify({'tag_ids':tag_ids}),
+    contentType: 'application/json',
+    success: function(data) {
+        console.log(data)
+        let topic_ids = data.questions.map(q => q.id.toString());
+        let open_flag = Array(topic_ids.length).fill(0);
+        location.href = `/paper/add?topic_ids=${topic_ids}&open_flag=${open_flag}`;
+    }
+});
+
+
+});
+
+</script>
+</body>
+</html>

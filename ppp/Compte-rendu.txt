@@ -1,0 +1,61 @@
+@paper.route('paper_list', methods=['GET', 'POST'])
+def paper_list():
+    paper_list = Paper.query.all()
+    return render_template('paper_list.html', paper_list=paper_list)
+
+La complexité temporelle est O(n),n est le nombre d'objets papier dans la base de données
+"query.all()" récupère tous les objets papier de la base de données, et sa complexité temporelle dépend du nombre d'objets dans la base de données.
+
+@paper.route('/paper/search', methods=['GET', 'POST'])
+def search():
+    keyword = request.args.get('keyword')
+    paper_list = Paper.query.filter(
+        Paper.id.like('%{keyword}%'.format(keyword=keyword))
+    ).all()
+    return render_template('paper_list.html', paper_list=paper_list)
+
+La complexité temporelle de cette fonction dépend de la taille de la liste des objets papier filtrés. la complexité temporelle peut être approximée par O(kn), où k est la longueur de la chaîne de mots-clés et n est le nombre d'objets papier dans la liste filtrée.
+
+@paper.route('/paper/add', methods=['GET', 'POST'])
+def add():
+    random_list = random.choices(string.ascii_uppercase + string.digits, k=8)
+    id = ''.join(random_list)   
+    topic_ids = request.args.get('topic_ids')
+    open_flag = request.args.get('open_flag')
+    paper = Paper(id=id, topic_ids=topic_ids, open_flag=open_flag)
+    db.session.add(paper)
+    db.session.commit()
+    return "<script>alert('Veuillez obtenir le code={}');location.href='/issue/topic'</script>".format(id)
+
+La complexité temporelle de cette fonction est O(1), qui est
+
+La fonction génère une chaîne alphanumérique aléatoire de 8 caractères à l'aide de la méthode "random.choices()" avec une chaîne contenant des lettres majuscules et des chiffres. La complexité temporelle de cette opération est constante puisque la longueur de la chaîne utilisée pour générer la chaîne aléatoire est fixe.
+
+Après avoir généré l'ID, la fonction récupère les ID de sujet et l'indicateur d'ouverture de la requête
+
+Ces opérations ont une complexité temporelle de O(1) car elles impliquent un nombre fixe de transactions de base de données quelle que soit la taille des données d'entrée.
+
+@paper.route('/paper/public', methods=['GET', 'POST'])
+def public():
+    id = request.args.get('id')
+    paper = Paper.query.filter(
+        Paper.id == id
+    ).first()
+    topic_ids = paper.topic_ids.split(',')
+    open_flag = paper.open_flag.split(',')
+    topic_list = Topic.query.filter(Topic.id.in_(topic_ids)).all()
+    return render_template('paper_public.html', id=id, topic_list=topic_list, topic_ids=topic_ids, open_flag=open_flag)
+
+complexité temporelle：
+En supposant que la requête sur l'objet papier prend un temps constant, la complexité temporelle de la division des champs "topic_ids" et "open_flag" en listes de chaînes est O(m), où m est la longueur de ces champs.
+
+L'utilisation de la méthode "in_" pour interroger les sujets et récupérer tous les sujets liés à un article a une complexité temporelle de O(n), où n est le nombre de sujets liés à un article.
+
+Par conséquent, la complexité temporelle globale de la fonction est O(m + n)
+
+
+Pour les techniques mises en place pour tenter de regrouper destermes semblables dans la question ouverte,nous utilisons principalement les technologies suivantes :
+1.NLTK (Natural Language Toolkit): Utilisé pour les tâches de traitement du langage naturel telles que la segmentation de mots, la réduction de lem et la suppression de mots vides. Parmi eux, la fonction nltk.word_tokenize() est utilisée pour diviser le texte en mots, WordNetLemmatizer() est utilisé pour réduire le mot à sa forme de base, et Stopwords.words ('english') est utilisé pour obtenir la liste de mots vides en anglais.
+2.FuzzyWuzzy : Pour la correspondance floue, la fonction fuzz.ratio() calcule le score de similarité entre deux chaînes.
+3.WordCloud: Utilisé pour générer des graphiques de nuages de mots, la fonction WordCloud() pour générer des objets de nuage de mots, la méthode generate() pour générer des nuages de mots, to_file() méthode pour enregistrer des nuages de mots en tant que fichiers image.
+4.Matplotlib : Permet de tracer des nuages de mots, la fonction pyplot.imshow() pour afficher les images, les fonctions pyplot.axis() pour définir les axes, les fonctions pyplot.tight_layout() pour ajuster la disposition des images, les fonctions pyplot.draw() pour tracer les images et les fonctions pyplot.pause() pour mettre les programmes en pause.

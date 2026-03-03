@@ -1,0 +1,87 @@
+<!-- Renouveler des questions -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/layui/css/layui.css" type="text/css">
+    <script src="/static/js/jquery.js"></script>
+    <script src="/static/layui/layui.js" type="text/javascript"></script>
+
+</head>
+<body>
+
+<div >
+    <div >L'information des questions</div>
+    <div >
+        <form  action="/topic/edit" method="post">
+            <div class="layui-form-item">
+                <label class="layui-form-label">Sujet</label>
+                <div class="layui-input-block">
+                    <input type="hidden" name="id" value="{{ topic.id }}">
+                    <input type="text" name="title" required value="{{ topic.title }}"  lay-verify="required" placeholder="" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">Choix A</label>
+                <div class="layui-input-block">
+                    <input type="text" name="A" value="{{ topic.A }}"  required  lay-verify="required" placeholder="" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">Choix B</label>
+                <div class="layui-input-block">
+                    <input type="text" name="B" value="{{ topic.B }}"  required  lay-verify="required" placeholder="" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">Choix C</label>
+                <div class="layui-input-block">
+                    <input type="text" name="C" value="{{ topic.C }}"  required  lay-verify="required" placeholder="" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">Choix D</label>
+                <div class="layui-input-block">
+                    <input type="text" name="D" value="{{ topic.D }}"  required  lay-verify="required" placeholder="" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">Réponse</label>
+                <div class="layui-input-block">
+                    <input type="text" name="result" value="{{ topic.result }}"  required  lay-verify="required" placeholder="" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div >
+                <label>Étiqueter</label>
+                <select multiple  name="tags" >
+                    {% for tag in Tag.query.all() %}
+                        <option value="{{ tag.id }}">{{ tag.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    {% if update %}
+                        <button class="layui-btn" lay-submit lay-filter="dataForm">Remettre</button>
+                        <button type="reset" class="layui-btn layui-btn-primary">Réinitialisation</button>
+                    {% endif %}
+
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    layui.use(['form', 'upload', 'layer'], function(){
+        var form = layui.form;
+        var upload = layui.upload;
+        var layer = layui.layer;
+
+    });
+
+</script>
+
+</body>
+</html>
